@@ -1,0 +1,235 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isTeamMember() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'elisioginga@gmail.com' ||
+          request.auth.token.email == 'Elisioginga@gmail.com' ||
+          request.auth.token.email == 'chinesarara38@gmail.com' ||
+          request.auth.token.email == 'contacto@realaccount.ao'
+        );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLeadId(leadId) {
+      return leadId is string &&
+        leadId.size() >= 5 &&
+        leadId.size() <= 40 &&
+        leadId.matches('^RA-[A-Z0-9]+-[A-Z0-9]+$');
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'status',
+          'nome',
+          'cargo',
+          'empresa',
+          'nif',
+          'telefone',
+          'email',
+          'provincia',
+          'endereco',
+          'objecto',
+          'antiguidade',
+          'trabalhadores',
+          'categorias',
+          'categoriasDetalhe',
+          'salarioMin',
+          'salarioMax',
+          'facturacao',
+          'numContas',
+          'bancos',
+          'temSoftware',
+          'software',
+          'contabilidade',
+          'consentimento',
+          'sheetsSynced',
+          'sheetsError',
+          'emailSent',
+          'emailError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceId',
+          'status',
+          'nome',
+          'cargo',
+          'empresa',
+          'nif',
+          'telefone',
+          'email',
+          'provincia',
+          'endereco',
+          'objecto',
+          'antiguidade',
+          'trabalhadores',
+          'categorias',
+          'categoriasDetalhe',
+          'salarioMin',
+          'salarioMax',
+          'facturacao',
+          'numContas',
+          'bancos',
+          'temSoftware',
+          'software',
+          'contabilidade',
+          'consentimento',
+          'sheetsSynced',
+          'sheetsError',
+          'emailSent',
+          'emailError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.referenceId is string &&
+        data.referenceId.size() >= 5 &&
+        data.referenceId.size() <= 40 &&
+        data.referenceId.matches('^RA-[A-Z0-9]+-[A-Z0-9]+$') &&
+        data.status is string &&
+        data.status.size() >= 1 &&
+        data.status.size() <= 40 &&
+        data.status in ['Novo', 'Contactado', 'Reunião marcada', 'Proposta enviada', 'Cliente', 'Perdido'] &&
+        data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 150 &&
+        data.cargo is string && data.cargo.size() >= 1 && data.cargo.size() <= 150 &&
+        data.empresa is string && data.empresa.size() >= 1 && data.empresa.size() <= 150 &&
+        data.nif is string && data.nif.size() <= 80 &&
+        data.telefone is string &&
+        data.telefone.size() >= 9 &&
+        data.telefone.size() <= 40 &&
+        data.telefone.matches('^\\+?[0-9\\s()\\-]{9,20}$') &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 150 &&
+        data.email.matches('^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$') &&
+        data.provincia is string && data.provincia.size() >= 1 && data.provincia.size() <= 80 &&
+        data.endereco is string && data.endereco.size() >= 1 && data.endereco.size() <= 250 &&
+        data.objecto is string && data.objecto.size() >= 1 && data.objecto.size() <= 1000 &&
+        data.antiguidade is string && data.antiguidade.size() >= 1 && data.antiguidade.size() <= 100 &&
+        data.trabalhadores is string && data.trabalhadores.size() >= 1 && data.trabalhadores.size() <= 100 &&
+        data.categorias is string && data.categorias.size() <= 500 &&
+        data.categoriasDetalhe is string && data.categoriasDetalhe.size() <= 1000 &&
+        data.salarioMin is string && data.salarioMin.size() <= 40 &&
+        data.salarioMax is string && data.salarioMax.size() <= 40 &&
+        data.facturacao is string && data.facturacao.size() >= 1 && data.facturacao.size() <= 150 &&
+        data.numContas is string && data.numContas.size() >= 1 && data.numContas.size() <= 60 &&
+        data.bancos is string && data.bancos.size() <= 500 &&
+        data.temSoftware is string && data.temSoftware.size() >= 1 && data.temSoftware.size() <= 20 &&
+        data.temSoftware in ['Sim', 'Não'] &&
+        data.software is string && data.software.size() <= 150 &&
+        data.contabilidade is string && data.contabilidade.size() >= 1 && data.contabilidade.size() <= 150 &&
+        data.consentimento is string && data.consentimento.size() >= 1 && data.consentimento.size() <= 20 &&
+        data.consentimento == 'Sim' &&
+        data.sheetsSynced is bool &&
+        data.sheetsError is string && data.sheetsError.size() <= 300 &&
+        data.emailSent is bool &&
+        data.emailError is string && data.emailError.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSheetSettings(data) {
+      return data.keys().hasAll(['spreadsheetId', 'spreadsheetUrl', 'sheetTitle', 'updatedAt']) &&
+        data.keys().hasOnly(['spreadsheetId', 'spreadsheetUrl', 'sheetTitle', 'updatedAt']) &&
+        data.spreadsheetId is string &&
+        data.spreadsheetId.size() >= 1 &&
+        data.spreadsheetId.size() <= 160 &&
+        data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.spreadsheetUrl is string &&
+        data.spreadsheetUrl.size() >= 1 &&
+        data.spreadsheetUrl.size() <= 400 &&
+        data.spreadsheetUrl.matches('^https://docs\\.google\\.com/.*') &&
+        data.sheetTitle is string &&
+        data.sheetTitle.size() >= 1 &&
+        data.sheetTitle.size() <= 120 &&
+        data.updatedAt is timestamp;
+    }
+
+    match /leads/{leadId} {
+      allow get: if isTeamMember() && isValidLeadId(leadId);
+      allow list: if isTeamMember();
+
+      // Public drop-box creation with strict schema, initial state, and server timestamps
+      allow create: if isValidLeadId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().referenceId == leadId &&
+        incoming().status == 'Novo' &&
+        incoming().sheetsSynced == false &&
+        incoming().emailSent == false &&
+        incoming().sheetsError == '' &&
+        incoming().emailError == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Team updates are strictly action-scoped with immutable lead fields and createdAt
+      allow update: if isTeamMember() &&
+        isValidLeadId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().referenceId == existing().referenceId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sheetsSynced',
+            'sheetsError',
+            'emailSent',
+            'emailError',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isTeamMember() && isValidId(settingId);
+      allow list: if false;
+
+      allow create: if isTeamMember() &&
+        settingId == 'sheets' &&
+        isValidSheetSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isTeamMember() &&
+        settingId == 'sheets' &&
+        isValidSheetSettings(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'sheetTitle',
+          'updatedAt'
+        ]) &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+  }
+}

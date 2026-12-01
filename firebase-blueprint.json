@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Registo de diagnóstico inicial submetido por um potencial cliente da Real Account.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "pattern": "^RA-[A-Z0-9]+-[A-Z0-9]+$"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 40,
+          "enum": [
+            "Novo",
+            "Contactado",
+            "Reunião marcada",
+            "Proposta enviada",
+            "Cliente",
+            "Perdido"
+          ]
+        },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "cargo": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "empresa": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "nif": { "type": "string", "maxLength": 80 },
+        "telefone": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 40,
+          "pattern": "^\\+?[0-9\\s()\\-]{9,20}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$"
+        },
+        "provincia": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "endereco": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "objecto": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "antiguidade": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "trabalhadores": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "categorias": { "type": "string", "maxLength": 500 },
+        "categoriasDetalhe": { "type": "string", "maxLength": 1000 },
+        "salarioMin": { "type": "string", "maxLength": 40 },
+        "salarioMax": { "type": "string", "maxLength": 40 },
+        "facturacao": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "numContas": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bancos": { "type": "string", "maxLength": 500 },
+        "temSoftware": { "type": "string", "maxLength": 20, "enum": ["Sim", "Não"] },
+        "software": { "type": "string", "maxLength": 150 },
+        "contabilidade": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "consentimento": { "type": "string", "maxLength": 20, "enum": ["Sim"] },
+        "sheetsSynced": { "type": "boolean" },
+        "sheetsError": { "type": "string", "maxLength": 300 },
+        "emailSent": { "type": "boolean" },
+        "emailError": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceId",
+        "status",
+        "nome",
+        "cargo",
+        "empresa",
+        "nif",
+        "telefone",
+        "email",
+        "provincia",
+        "endereco",
+        "objecto",
+        "antiguidade",
+        "trabalhadores",
+        "categorias",
+        "categoriasDetalhe",
+        "salarioMin",
+        "salarioMax",
+        "facturacao",
+        "numContas",
+        "bancos",
+        "temSoftware",
+        "software",
+        "contabilidade",
+        "consentimento",
+        "sheetsSynced",
+        "sheetsError",
+        "emailSent",
+        "emailError",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SheetSettings": {
+      "title": "SheetSettings",
+      "description": "Configuração da folha do Google Sheets ligada pela equipa da Real Account.",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^https://docs\\.google\\.com/.*"
+        },
+        "sheetTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "spreadsheetId",
+        "spreadsheetUrl",
+        "sheetTitle",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Colecção de pedidos de diagnóstico submetidos por potenciais clientes; criação pública validada e gestão reservada à equipa."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SheetSettings" },
+      "description": "Definições internas da consola da equipa (ex.: ligação ao Google Sheets em /app_settings/sheets)."
+    }
+  }
+}

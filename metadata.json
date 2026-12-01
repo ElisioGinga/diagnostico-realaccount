@@ -1,0 +1,6 @@
+{
+  "name": "Real Account — Diagnóstico inicial",
+  "description": "Formulário de registo e diagnóstico empresarial em 6 passos para potenciais clientes da Real Account.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
